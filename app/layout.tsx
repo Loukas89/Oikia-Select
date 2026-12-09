@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { isPublicSite, siteUrl } from "@/lib/site-settings";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  ),
+  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
+  robots: { index: isPublicSite, follow: isPublicSite },
   title: {
     default: "Oikia Select | Curated Real Estate",
     template: "%s | Oikia Select",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEnquiry } from "@/hooks/use-enquiry";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,14 +8,22 @@ import { Textarea } from "@/components/ui/textarea";
 
 export function PropertyContactForm({
   propertyTitle,
+  propertySlug,
+  privacyUrl,
 }: {
   propertyTitle: string;
+  propertySlug: string;
+  privacyUrl?: string;
 }) {
-  const [sent, setSent] = useState(false);
+  const { status, submit } = useEnquiry(propertySlug);
 
-  if (sent) {
+  if (!privacyUrl) {
+    return <p role="status">Τα αιτήματα επίσκεψης δεν είναι ενεργά στην προεπισκόπηση.</p>;
+  }
+
+  if (status === "sent") {
     return (
-      <div className="rounded-2xl bg-[#e7eee8] p-5 text-sm leading-6 text-[#173b3f]">
+      <div role="status" className="rounded-2xl bg-[#e7eee8] p-5 text-sm leading-6 text-[#173b3f]">
         <strong className="block">Το αίτημά σου καταχωρίστηκε.</strong>
         <span className="mt-1 block">
           Θα επικοινωνήσουμε μαζί σου για το «{propertyTitle}».
@@ -26,12 +34,10 @@ export function PropertyContactForm({
 
   return (
     <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        setSent(true);
-      }}
+      onSubmit={submit}
       className="grid gap-3"
     >
+      <input hidden tabIndex={-1} autoComplete="off" name="website" defaultValue="" />
       <Input
         required
         name="fullName"
@@ -68,11 +74,17 @@ export function PropertyContactForm({
         className="min-h-28 rounded-xl bg-white"
       />
 
+      <label className="flex items-start gap-2 text-sm">
+        <input required name="privacyConsent" type="checkbox" className="mt-1" />
+        <span>Έχω διαβάσει την <a href={privacyUrl} className="underline">πολιτική απορρήτου</a>.</span>
+      </label>
+      {status === "error" && <p role="alert">Η αποστολή απέτυχε. Δοκίμασε ξανά.</p>}
       <Button
+        disabled={status === "pending"}
         type="submit"
         className="mt-2 h-11 rounded-full bg-[#173b3f] text-white hover:bg-[#244e52]"
       >
-        Αποστολή ενδιαφέροντος
+        {status === "pending" ? "Αποστολή…" : "Ζήτησε επίσκεψη"}
         <Send />
       </Button>
 

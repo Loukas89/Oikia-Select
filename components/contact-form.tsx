@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEnquiry } from "@/hooks/use-enquiry";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -9,15 +9,14 @@ import {
 } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 
-export function ContactForm() {
-  const [sent, setSent] = useState(false);
+export function ContactForm({ privacyUrl }: { privacyUrl?: string }) {
+  const { status, submit, reset } = useEnquiry();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSent(true);
+  if (!privacyUrl) {
+    return <p role="status">Η ηλεκτρονική επικοινωνία δεν είναι ενεργή στην προεπισκόπηση.</p>;
   }
 
-  if (sent) {
+  if (status === "sent") {
     return (
       <div
         role="status"
@@ -36,7 +35,7 @@ export function ContactForm() {
           type="button"
           variant="outline"
           className="mt-6 rounded-full"
-          onClick={() => setSent(false)}
+          onClick={reset}
         >
           Νέο μήνυμα
         </Button>
@@ -45,7 +44,8 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-4">
+    <form onSubmit={submit} className="grid gap-4">
+      <input hidden tabIndex={-1} autoComplete="off" name="website" defaultValue="" />
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
           required
@@ -132,16 +132,17 @@ export function ContactForm() {
         />
 
         <span>
-          Συμφωνώ με την επεξεργασία των στοιχείων μου αποκλειστικά για την
-          απάντηση στο αίτημά μου.
+          Έχω διαβάσει την <a href={privacyUrl} className="underline">πολιτική απορρήτου</a>.
         </span>
       </label>
 
+      {status === "error" && <p role="alert">Η αποστολή απέτυχε. Δοκίμασε ξανά.</p>}
       <Button
+        disabled={status === "pending"}
         type="submit"
         className="mt-2 h-12 rounded-full bg-[#173b3f] text-white hover:bg-[#244e52]"
       >
-        Αποστολή μηνύματος
+        {status === "pending" ? "Αποστολή…" : "Αποστολή μηνύματος"}
       </Button>
     </form>
   );
