@@ -40,3 +40,6 @@ next-env.d.ts
 /.npm-cache/
 /outputs/
 /work/
+
+# Supabase CLI local state
+/supabase/.temp/
