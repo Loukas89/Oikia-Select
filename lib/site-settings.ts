@@ -7,8 +7,11 @@ export const contact = {
   address: process.env.OIKIA_BUSINESS_ADDRESS,
   privacyUrl: process.env.OIKIA_PRIVACY_URL,
 };
+export const crmEnquiriesEnabled = Boolean(
+  process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.OIKIA_CRM_SUPABASE_SECRET_KEY,
+);
 export const enquiriesEnabled = Boolean(
-  process.env.OIKIA_ENQUIRY_WEBHOOK_URL &&
-    process.env.OIKIA_ENQUIRY_WEBHOOK_TOKEN &&
-    contact.privacyUrl,
+  contact.privacyUrl && (crmEnquiriesEnabled ||
+    (process.env.OIKIA_ENQUIRY_WEBHOOK_URL && process.env.OIKIA_ENQUIRY_WEBHOOK_TOKEN)),
 );
