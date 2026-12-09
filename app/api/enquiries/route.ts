@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { findProperty } from "@/lib/property-catalog";
-import { enquiriesEnabled, siteUrl } from "@/lib/site-settings";
+import { crmEnquiriesEnabled, enquiriesEnabled, siteUrl } from "@/lib/site-settings";
 
 const name = z.string().trim().min(2).max(100);
 const enquiry = z.object({
@@ -49,6 +49,30 @@ export async function POST(request: Request) {
     const property = propertySlug ? await findProperty(propertySlug) : undefined;
     if (propertySlug && !property) {
       return Response.json({ accepted: false }, { status: 404 });
+    }
+
+    if (crmEnquiriesEnabled) {
+      const endpoint = new URL("/rest/v1/rpc/capture_crm_enquiry", process.env.NEXT_PUBLIC_SUPABASE_URL);
+      const result = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: process.env.OIKIA_CRM_SUPABASE_SECRET_KEY!,
+        },
+        body: JSON.stringify({
+          request_id: data.requestId,
+          contact_email: data.email,
+          contact_name: data.fullName ?? `${data.firstName} ${data.lastName}`,
+          contact_phone: data.phone ?? null,
+          requested_property: property?.id ?? null,
+          reference: property?.slug ?? null,
+          request_reason: property ? "viewing" : data.contactReason,
+          request_message: data.message,
+        }),
+        redirect: "error",
+        signal: AbortSignal.timeout(8000),
+      });
+      return Response.json({ accepted: result.ok }, { status: result.ok ? 201 : 502 });
     }
 
     const destination = new URL(process.env.OIKIA_ENQUIRY_WEBHOOK_URL!);
