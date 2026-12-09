@@ -8,9 +8,9 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
-import { properties } from "@/lib/properties";
+import type { Property } from "@/lib/properties";
 
-export function PropertyExplorer() {
+export function PropertyExplorer({ properties }: { properties: Property[] }) {
   const [query, setQuery] = useState("");
   const [transaction, setTransaction] = useState("Όλα");
   const [type, setType] = useState("Όλα");
@@ -52,7 +52,7 @@ export function PropertyExplorer() {
 
       return Number(Boolean(b.featured)) - Number(Boolean(a.featured));
     });
-  }, [query, transaction, type, bedrooms, sort]);
+  }, [properties, query, transaction, type, bedrooms, sort]);
 
   return (
     <>

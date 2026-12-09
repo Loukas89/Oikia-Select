@@ -10,9 +10,10 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PropertyCard } from "@/components/property-card";
-import { properties } from "@/lib/properties";
+import { getProperties } from "@/lib/property-catalog";
 
-export default function Home() {
+export default async function Home() {
+  const properties = await getProperties();
   const featured = properties.filter((property) => property.featured);
   return (
     <main>
