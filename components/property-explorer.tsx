@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { PropertyCard } from "@/components/property-card";
@@ -40,42 +39,49 @@ export function PropertyExplorer({ properties }: { properties: Property[] }) {
     window.history.replaceState(null, "", url);
   }
 
-  const filtered = useMemo(() => {
-    const result = properties.filter((property) => {
-      const searchableText =
-        `${property.title} ${property.location} ${property.area}`;
+  const area = searchParams.get("area") ?? "";
+  const areas = [...new Set(properties.map((property) => property.area))].sort((a, b) => a.localeCompare(b, "el"));
+  const selectedArea = areas.includes(area) ? area : "";
+  const maxPrice = searchParams.get("maxPrice") ?? "";
+  const minSize = searchParams.get("minSize") ?? "";
+  const priceLimit = /^\d{1,9}$/.test(maxPrice) ? Number(maxPrice) : Infinity;
+  const sizeLimit = /^\d{1,6}$/.test(minSize) ? Number(minSize) : 0;
 
-      const matchesQuery = searchableText
-        .toLocaleLowerCase("el")
-        .includes(query.trim().toLocaleLowerCase("el"));
+  const filtered = properties.filter((property) => {
+    const searchableText =
+      `${property.title} ${property.location} ${property.area}`;
 
-      const matchesTransaction =
-        transaction === "Όλα" || property.transaction === transaction;
+    const matchesQuery = searchableText
+      .toLocaleLowerCase("el")
+      .includes(query.trim().toLocaleLowerCase("el"));
 
-      const matchesType = type === "Όλα" || property.type === type;
+    const matchesTransaction =
+      transaction === "Όλα" || property.transaction === transaction;
 
-      const matchesBedrooms = property.bedrooms >= Number(bedrooms);
+    const matchesType = type === "Όλα" || property.type === type;
 
-      return (
-        matchesQuery &&
-        matchesTransaction &&
-        matchesType &&
-        matchesBedrooms
-      );
-    });
+    const matchesBedrooms = property.bedrooms >= Number(bedrooms);
 
-    return [...result].sort((a, b) => {
-      if (sort === "price-low") {
-        return a.price - b.price;
-      }
+    return (
+      matchesQuery &&
+      matchesTransaction &&
+      matchesType &&
+      matchesBedrooms &&
+      (!selectedArea || property.area === selectedArea) &&
+      property.price <= priceLimit &&
+      property.size >= sizeLimit
+    );
+  }).sort((a, b) => {
+    if (sort === "price-low") {
+      return a.price - b.price;
+    }
 
-      if (sort === "price-high") {
-        return b.price - a.price;
-      }
+    if (sort === "price-high") {
+      return b.price - a.price;
+    }
 
-      return Number(Boolean(b.featured)) - Number(Boolean(a.featured));
-    });
-  }, [properties, query, transaction, type, bedrooms, sort]);
+    return Number(Boolean(b.featured)) - Number(Boolean(a.featured));
+  });
 
   return (
     <>
@@ -160,6 +166,27 @@ export function PropertyExplorer({ properties }: { properties: Property[] }) {
             </NativeSelect>
           </label>
         </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <label className="grid gap-1 text-sm text-[#173b3f]">
+            Περιοχή
+            <NativeSelect value={selectedArea} onChange={(event) => updateFilter("area", event.target.value)}>
+              <NativeSelectOption value="">Όλες οι περιοχές</NativeSelectOption>
+              {areas.map((value) => <NativeSelectOption key={value}>{value}</NativeSelectOption>)}
+            </NativeSelect>
+          </label>
+          <label className="grid gap-1 text-sm text-[#173b3f]">
+            Μέγιστη τιμή (€)
+            <Input type="number" min="0" max="999999999"
+              value={/^\d{1,9}$/.test(maxPrice) ? maxPrice : ""}
+              onChange={(event) => updateFilter("maxPrice", event.target.value)} />
+          </label>
+          <label className="grid gap-1 text-sm text-[#173b3f]">
+            Ελάχιστο εμβαδόν (τ.μ.)
+            <Input type="number" min="0" max="999999"
+              value={/^\d{1,6}$/.test(minSize) ? minSize : ""}
+              onChange={(event) => updateFilter("minSize", event.target.value)} />
+          </label>
+        </div>
       </div>
 
       <div className="mt-8 flex items-center justify-between">
@@ -170,7 +197,7 @@ export function PropertyExplorer({ properties }: { properties: Property[] }) {
 
         <span className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#9a7247]">
           <SlidersHorizontal className="size-4" />
-          Smart filters
+          Φίλτρα αναζήτησης
         </span>
       </div>
 

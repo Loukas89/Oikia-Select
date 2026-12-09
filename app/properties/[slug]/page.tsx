@@ -16,6 +16,8 @@ import { Badge } from "@/components/ui/badge";
 import { formatPrice } from "@/lib/properties";
 import { findProperty } from "@/lib/property-catalog";
 
+import { contact, enquiriesEnabled, siteUrl } from "@/lib/site-settings";
+
 export async function generateMetadata({
   params,
 }: {
@@ -30,6 +32,7 @@ export async function generateMetadata({
 
   return {
     title: property.title,
+    alternates: siteUrl ? { canonical: `/properties/${property.slug}` } : undefined,
     description: property.description,
     openGraph: {
       title: property.title,
@@ -96,39 +99,23 @@ export default async function PropertyDetail({
           Πίσω στα ακίνητα
         </Link>
 
-        <div className="mt-6 grid gap-3 lg:grid-cols-[1.65fr_1fr]">
-          <div className="relative h-[430px] overflow-hidden rounded-[2rem] lg:h-[620px]">
-            <Image
-              src={property.image}
-              alt={property.title}
-              fill
-              priority
-              sizes="(min-width: 1024px) 62vw, 100vw"
-              className="object-cover"
-            />
+        <div className={`mt-6 grid gap-3 ${property.gallery.length ? "lg:grid-cols-[1.65fr_1fr]" : ""}`}>
+          <div className="relative h-[330px] overflow-hidden rounded-[2rem] sm:h-[430px] lg:h-[620px]">
+            <Image src={property.image} alt={property.title} fill priority
+              sizes={property.gallery.length ? "(min-width: 1024px) 62vw, 100vw" : "100vw"}
+              className="object-cover" />
           </div>
-
-          <div className="grid grid-cols-2 gap-3 lg:h-[620px] lg:grid-cols-1 lg:grid-rows-2">
-            <div className="relative aspect-4/3 overflow-hidden rounded-[1.5rem] lg:aspect-auto">
-              <Image
-                src={property.gallery[0]}
-                alt={`Εσωτερικό του ${property.title}`}
-                fill
-                sizes="(min-width: 1024px) 38vw, 50vw"
-                className="object-cover"
-              />
+          {property.gallery.length > 0 && (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+              {property.gallery.map((image, index) => (
+                <div key={`${image}-${index}`} className="relative aspect-4/3 overflow-hidden rounded-[1.5rem]">
+                  <Image src={image} alt={`${property.title} – Φωτογραφία ${index + 2}`} fill
+                    sizes="(min-width: 1024px) 38vw, (min-width: 640px) 50vw, 100vw"
+                    className="object-cover" />
+                </div>
+              ))}
             </div>
-
-            <div className="relative aspect-4/3 overflow-hidden rounded-[1.5rem] lg:aspect-auto">
-              <Image
-                src={property.gallery[1]}
-                alt={`Χώρος του ${property.title}`}
-                fill
-                sizes="(min-width: 1024px) 38vw, 50vw"
-                className="object-cover"
-              />
-            </div>
-          </div>
+          )}
         </div>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_380px]">
@@ -215,18 +202,19 @@ export default async function PropertyDetail({
           </div>
 
           <aside className="h-fit rounded-[2rem] border border-[#173b3f]/10 bg-[#efe8dc] p-6 shadow-[0_20px_70px_rgba(16,47,53,0.08)] lg:sticky lg:top-28">
-            <p className="section-kicker">Request details</p>
+            <p className="section-kicker">Επίσκεψη στο ακίνητο</p>
 
             <h2 className="mt-2 font-serif text-2xl text-[#173b3f]">
               Ενδιαφέρεσαι για αυτό το ακίνητο;
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-[#607277]">
-              Στείλε μας τα στοιχεία σου και θα επικοινωνήσουμε μαζί σου.
+              Κωδικός ακινήτου {property.id}
             </p>
 
             <div className="mt-6">
-              <PropertyContactForm propertyTitle={property.title} />
+              <PropertyContactForm propertyTitle={property.title} propertySlug={property.slug}
+                privacyUrl={enquiriesEnabled ? contact.privacyUrl : undefined} />
             </div>
           </aside>
         </div>
