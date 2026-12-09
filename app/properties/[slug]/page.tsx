@@ -13,13 +13,8 @@ import {
 } from "lucide-react";
 import { PropertyContactForm } from "@/components/property-contact-form";
 import { Badge } from "@/components/ui/badge";
-import { findProperty, formatPrice, properties } from "@/lib/properties";
-
-export function generateStaticParams() {
-  return properties.map((property) => ({
-    slug: property.slug,
-  }));
-}
+import { formatPrice } from "@/lib/properties";
+import { findProperty } from "@/lib/property-catalog";
 
 export async function generateMetadata({
   params,
@@ -27,7 +22,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const property = findProperty(slug);
+  const property = await findProperty(slug);
 
   if (!property) {
     return {};
@@ -61,7 +56,7 @@ export default async function PropertyDetail({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const property = findProperty(slug);
+  const property = await findProperty(slug);
 
   if (!property) {
     notFound();
