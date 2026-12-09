@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { PropertyCard } from "@/components/property-card";
 import { Input } from "@/components/ui/input";
@@ -10,12 +11,34 @@ import {
 } from "@/components/ui/native-select";
 import type { Property } from "@/lib/properties";
 
+const transactions = ["Όλα", "Πώληση", "Ενοικίαση"];
+const propertyTypes = ["Όλα", "Διαμέρισμα", "Μεζονέτα", "Βίλα", "Μονοκατοικία"];
+const bedroomOptions = ["0", "1", "2", "3", "4"];
+const sortOptions = ["featured", "price-low", "price-high"];
+
+function readOption(value: string | null, options: string[], fallback: string) {
+  return value !== null && options.includes(value) ? value : fallback;
+}
+
 export function PropertyExplorer({ properties }: { properties: Property[] }) {
-  const [query, setQuery] = useState("");
-  const [transaction, setTransaction] = useState("Όλα");
-  const [type, setType] = useState("Όλα");
-  const [bedrooms, setBedrooms] = useState("0");
-  const [sort, setSort] = useState("featured");
+  const searchParams = useSearchParams();
+  const query = searchParams.get("q") ?? "";
+  const transaction = readOption(searchParams.get("transaction"), transactions, "Όλα");
+  const type = readOption(searchParams.get("type"), propertyTypes, "Όλα");
+  const bedrooms = readOption(searchParams.get("bedrooms"), bedroomOptions, "0");
+  const sort = readOption(searchParams.get("sort"), sortOptions, "featured");
+
+  function updateFilter(name: string, value: string, defaultValue = "") {
+    const url = new URL(window.location.href);
+
+    if (value === defaultValue) {
+      url.searchParams.delete(name);
+    } else {
+      url.searchParams.set(name, value);
+    }
+
+    window.history.replaceState(null, "", url);
+  }
 
   const filtered = useMemo(() => {
     const result = properties.filter((property) => {
@@ -24,7 +47,7 @@ export function PropertyExplorer({ properties }: { properties: Property[] }) {
 
       const matchesQuery = searchableText
         .toLocaleLowerCase("el")
-        .includes(query.toLocaleLowerCase("el"));
+        .includes(query.trim().toLocaleLowerCase("el"));
 
       const matchesTransaction =
         transaction === "Όλα" || property.transaction === transaction;
@@ -65,7 +88,7 @@ export function PropertyExplorer({ properties }: { properties: Property[] }) {
 
             <Input
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => updateFilter("q", event.target.value)}
               placeholder="Περιοχή ή ακίνητο"
               className="h-12 rounded-xl border-[#d7cbbb] bg-[#fcfaf6] pl-10"
             />
@@ -76,12 +99,12 @@ export function PropertyExplorer({ properties }: { properties: Property[] }) {
 
             <NativeSelect
               value={transaction}
-              onChange={(event) => setTransaction(event.target.value)}
+              onChange={(event) => updateFilter("transaction", event.target.value, "Όλα")}
               className="h-12 w-full rounded-xl border-[#d7cbbb] bg-[#fcfaf6]"
             >
-              <NativeSelectOption>Όλα</NativeSelectOption>
-              <NativeSelectOption>Πώληση</NativeSelectOption>
-              <NativeSelectOption>Ενοικίαση</NativeSelectOption>
+              {transactions.map((option) => (
+                <NativeSelectOption key={option}>{option}</NativeSelectOption>
+              ))}
             </NativeSelect>
           </label>
 
@@ -90,14 +113,12 @@ export function PropertyExplorer({ properties }: { properties: Property[] }) {
 
             <NativeSelect
               value={type}
-              onChange={(event) => setType(event.target.value)}
+              onChange={(event) => updateFilter("type", event.target.value, "Όλα")}
               className="h-12 w-full rounded-xl border-[#d7cbbb] bg-[#fcfaf6]"
             >
-              <NativeSelectOption>Όλα</NativeSelectOption>
-              <NativeSelectOption>Διαμέρισμα</NativeSelectOption>
-              <NativeSelectOption>Μεζονέτα</NativeSelectOption>
-              <NativeSelectOption>Βίλα</NativeSelectOption>
-              <NativeSelectOption>Μονοκατοικία</NativeSelectOption>
+              {propertyTypes.map((option) => (
+                <NativeSelectOption key={option}>{option}</NativeSelectOption>
+              ))}
             </NativeSelect>
           </label>
 
@@ -106,7 +127,7 @@ export function PropertyExplorer({ properties }: { properties: Property[] }) {
 
             <NativeSelect
               value={bedrooms}
-              onChange={(event) => setBedrooms(event.target.value)}
+              onChange={(event) => updateFilter("bedrooms", event.target.value, "0")}
               className="h-12 w-full rounded-xl border-[#d7cbbb] bg-[#fcfaf6]"
             >
               <NativeSelectOption value="0">
@@ -124,7 +145,7 @@ export function PropertyExplorer({ properties }: { properties: Property[] }) {
 
             <NativeSelect
               value={sort}
-              onChange={(event) => setSort(event.target.value)}
+              onChange={(event) => updateFilter("sort", event.target.value, "featured")}
               className="h-12 w-full rounded-xl border-[#d7cbbb] bg-[#fcfaf6]"
             >
               <NativeSelectOption value="featured">
