@@ -17,6 +17,7 @@ const nav = [
   ["Περιοχές", "/properties#areas"],
   ["Σχετικά", "/about"],
   ["Επικοινωνία", "/contact"],
+  ["Demo CRM", "/demo"],
 ];
 
 export function SiteHeader() {
