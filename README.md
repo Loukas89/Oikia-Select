@@ -42,3 +42,7 @@ The staff workspace is at `/admin`. It includes an enquiry inbox, stage totals, 
 With the CRM secret configured, enquiries persist in Supabase before the public form confirms success. Contacts are matched by normalized email. Replaying a submission ID does not create another enquiry. Existing deployments that configure only the earlier HTTPS webhook retain webhook delivery. When both destinations are configured, CRM intake takes precedence.
 
 Configure the hosting rate limit on public enquiry submissions before launch. The inbox is the delivery destination in CRM mode. Email notifications, an internal property editor, document storage and automated reminders are separate additions.
+
+## Interactive demonstration
+
+The `/demo` route provides an isolated visitor and staff walkthrough with browser-local records, property editing, enquiries, appointments, offers and a simulated email inbox. See [DEMO.md](DEMO.md) for the walkthrough, checks and production boundaries. It does not grant access to the live `/admin` workspace.
