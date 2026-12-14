@@ -48,6 +48,7 @@ export default async function CrmHome({ searchParams }: {
     <>
       <header className="my-7 flex flex-wrap items-end justify-between gap-4">
         <div><h1 className="font-serif text-5xl">Αιτήματα πελατών</h1><p className="mt-2">{staff.name}</p></div>
+        <Link className="rounded-xl bg-[#173b3f] px-5 py-3 text-white" href="/admin/properties">Διαχείριση ακινήτων</Link>
         <form action={logout}><Button variant="outline">Αποσύνδεση</Button></form>
       </header>
       <nav aria-label="Φίλτρα αιτημάτων" className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">

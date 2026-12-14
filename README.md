@@ -46,3 +46,11 @@ Configure the hosting rate limit on public enquiry submissions before launch. Th
 ## Interactive demonstration
 
 The `/demo` route provides an isolated visitor and staff walkthrough with browser-local records, property editing, enquiries, appointments, offers and a simulated email inbox. See [DEMO.md](DEMO.md) for the walkthrough, checks and production boundaries. It does not grant access to the live `/admin` workspace.
+
+## Staff listing editor
+
+Apply 20261214100705_crm_property_storage.sql after the CRM migration (already applied to oikia-select-dev). Run npm ci. Use the existing Supabase URL and publishable key with a confirmed Auth user whose UUID is in public.crm_staff. This editor does not need a privileged server key. Visit /admin/properties after login. The static /demo is independent.
+
+Select or drop up to nine photos (20 MB per input, browser-decodable still formats). Each file is resized, re-encoded as JPEG on the server and stored in the private property-photos bucket. A published row exposes its referenced photos through /api/property-photos only. Unpublish to withdraw a listing; already downloaded copies cannot be recalled. Failed submissions attempt to clean up new objects; interrupted connections may leave unreferenced private objects. Do not remove Storage data using SQL.
+
+Acceptance: with a staff session create a draft with two photos. Verify the draft and both images are inaccessible in a private window. Publish, inspect the catalog and gallery in that window, change the cover, then withdraw and recheck. Verify a non-staff user cannot open /admin/properties and a stale second editor cannot overwrite the first. Only use test images on dev.

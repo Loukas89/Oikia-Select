@@ -21,7 +21,7 @@ export function PropertyCard({ property, eager = false }: PropertyCardProps) {
     <article className="group overflow-hidden rounded-[1.75rem] border border-[#173b3f]/10 bg-white shadow-[0_18px_60px_rgba(16,47,53,0.08)] transition-transform duration-500 hover:-translate-y-1">
       <div className="relative aspect-4/3 overflow-hidden bg-[#d9d0c2]">
         <Image
-          src={property.image}
+          unoptimized={property.image.startsWith("/api/property-photos/")} src={property.image}
           alt={property.title}
           fill
           loading={eager ? "eager" : "lazy"}

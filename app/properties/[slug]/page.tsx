@@ -101,7 +101,7 @@ export default async function PropertyDetail({
 
         <div className={`mt-6 grid gap-3 ${property.gallery.length ? "lg:grid-cols-[1.65fr_1fr]" : ""}`}>
           <div className="relative h-[330px] overflow-hidden rounded-[2rem] sm:h-[430px] lg:h-[620px]">
-            <Image src={property.image} alt={property.title} fill priority
+            <Image unoptimized={property.image.startsWith("/api/property-photos/")} src={property.image} alt={property.title} fill priority
               sizes={property.gallery.length ? "(min-width: 1024px) 62vw, 100vw" : "100vw"}
               className="object-cover" />
           </div>
@@ -109,7 +109,7 @@ export default async function PropertyDetail({
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
               {property.gallery.map((image, index) => (
                 <div key={`${image}-${index}`} className="relative aspect-4/3 overflow-hidden rounded-[1.5rem]">
-                  <Image src={image} alt={`${property.title} – Φωτογραφία ${index + 2}`} fill
+                  <Image unoptimized={image.startsWith("/api/property-photos/")} src={image} alt={`${property.title} – Φωτογραφία ${index + 2}`} fill
                     sizes="(min-width: 1024px) 38vw, (min-width: 640px) 50vw, 100vw"
                     className="object-cover" />
                 </div>
