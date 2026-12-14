@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { SiteChrome } from "@/components/site-chrome";
 import { isPublicSite, siteUrl } from "@/lib/site-settings";
 import "./globals.css";
 
@@ -33,9 +32,9 @@ export default function RootLayout({
   return (
     <html lang="el" data-scroll-behavior="smooth">
       <body className="antialiased">
-        <SiteHeader />
+        <SiteChrome position="header" />
         {children}
-        <SiteFooter />
+        <SiteChrome position="footer" />
       </body>
     </html>
   );
