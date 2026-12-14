@@ -8,6 +8,10 @@ export const stages = [
   "Συμφωνία",
   "Κλειστό",
 ] as const;
+export const photoSchema = z.union([
+  z.string().url().refine((v) => v.startsWith("https://")),
+  z.string().regex(/^photo:[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/),
+]);
 export const listingSchema = z.object({
   id: z.number(),
   title: z.string().trim().min(3).max(160),
@@ -18,18 +22,8 @@ export const listingSchema = z.object({
   size: z.number().positive().max(100000),
   bedrooms: z.number().int().min(0).max(100),
   description: z.string().trim().min(10).max(5000),
-  image: z
-    .string()
-    .url()
-    .refine((v) => v.startsWith("https://"), "Χρησιμοποίησε HTTPS URL"),
-  gallery: z
-    .array(
-      z
-        .string()
-        .url()
-        .refine((v) => v.startsWith("https://")),
-    )
-    .max(8),
+  image: photoSchema,
+  gallery: z.array(photoSchema).max(8),
   published: z.boolean(),
 });
 export type Listing = z.infer<typeof listingSchema>;
