@@ -675,3 +675,77 @@
   font-weight: 600;
   line-height: 1.6;
 }
+.dw-uploads {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.dw-uploads legend {
+  font-weight: 600;
+  padding-bottom: 10px;
+}
+.dw-uploads small {
+  color: var(--muted);
+  font-size: 14px;
+}
+.dw-uploads summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+.dw button.dw-drop {
+  flex-direction: column;
+  padding: 20px;
+  border: 2px dashed #85a79b;
+  background: #f4faf7;
+  gap: 4px;
+}
+.dw-drop > * {
+  pointer-events: none;
+}
+.dw button.dw-drop:is(:hover, [data-drag="true"]) {
+  border-color: #116154;
+  background: #e1f4ec;
+}
+.dw-drop span {
+  font-size: 14px;
+}
+.dw-previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(126px, 100%), 1fr));
+  gap: 10px;
+}
+.dw-previews > div {
+  position: relative;
+}
+.dw-previews img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 9px 9px 0 0;
+}
+.dw-previews button {
+  min-height: 44px;
+  padding: 6px;
+  font-size: 14px;
+}
+.dw-previews button:first-of-type {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 44px;
+  background: #fffffff2;
+}
+.dw-previews button:last-child {
+  width: 100%;
+  border-radius: 0 0 9px 9px;
+}
+.dw-previews button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.dw-form .dw-error {
+  overflow-wrap: anywhere;
+}

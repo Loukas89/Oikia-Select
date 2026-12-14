@@ -1,5 +1,4 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- Demo users can supply HTTPS photo URLs; images are not sent through the production optimizer. */
 /* Browser-local demonstration. Never calls production APIs or grants staff access. */
 import {
   useEffect,
@@ -34,6 +33,8 @@ import {
   type Action,
   type Offer,
 } from "@/lib/demo-workspace";
+import { DemoImage, ListingForm } from "./photos";
+import { removePhotos } from "./photo-store";
 import "./workspace.css";
 const KEY = "oikia-interactive-demo-v1";
 const initial = () =>
@@ -83,9 +84,9 @@ function Popup({
       if (e.key === "Tab") {
         const all = Array.from(
           ref.current?.querySelectorAll<HTMLElement>(
-            "button,input,select,textarea,a[href]",
+            "button,input,select,textarea,a[href],summary",
           ) ?? [],
-        ).filter((el) => !el.hasAttribute("disabled"));
+        ).filter((el) => !el.matches(":disabled") && el.getClientRects().length > 0);
         const first = all[0],
           last = all.at(-1);
         if (
@@ -253,10 +254,8 @@ export default function DemoWorkspace() {
       published: false,
     });
   }
-  function submitListing(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!editing) return;
-    const d = new FormData(e.currentTarget);
+  function submitListing(d: FormData, photos: string[]) {
+    if (!editing || !state) throw Error();
     const value = {
       ...editing,
       title: String(d.get("title")),
@@ -267,23 +266,23 @@ export default function DemoWorkspace() {
       size: Number(d.get("size")),
       bedrooms: Number(d.get("bedrooms")),
       description: String(d.get("description")),
-      image: String(d.get("image")),
-      gallery: String(d.get("gallery"))
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean),
+      image: photos[0],
+      gallery: photos.slice(1),
       published: d.get("published") === "on",
     };
+    let next: DemoState;
     try {
-      save(reduceDemo(state!, { type: "listing", value }));
-      setEditing(null);
-      setMessage("Το ακίνητο αποθηκεύτηκε.");
-      setError("");
+      next = reduceDemo(state, { type: "listing", value });
     } catch {
-      setError(
-        "Έλεγξε τα πεδία: θετική τιμή και επιφάνεια, περιγραφή τουλάχιστον 10 χαρακτήρων και έγκυρα HTTPS URLs εικόνων (έως 8).",
-      );
+      const error = new Error("Έλεγξε τον τίτλο, την περιοχή, την τιμή, την επιφάνεια και την περιγραφή (τουλάχιστον 10 χαρακτήρες).");
+      error.name = "ListingError";
+      throw error;
     }
+    localStorage.setItem(KEY, JSON.stringify(next));
+    setState(next);
+    setEditing(null);
+    setMessage("Το ακίνητο αποθηκεύτηκε.");
+    setError("");
   }
   function submitEnquiry(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -583,13 +582,10 @@ export default function DemoWorkspace() {
                 {visible.map((p) => (
                   <article className="dw-card" key={p.id}>
                     <div className="dw-photo">
-                      <img
+                      <DemoImage
                         src={p.image}
                         alt={p.title}
                         loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.src = "/og.png";
-                        }}
                       />
                       <span>{p.transaction}</span>
                       <button
@@ -811,7 +807,7 @@ export default function DemoWorkspace() {
               <div className="dw-panel">
                 {state.properties.map((p) => (
                   <div className="dw-list-row" key={p.id}>
-                    <img className="dw-thumb" src={p.image} alt="" />
+                    <DemoImage className="dw-thumb" src={p.image} alt="" />
                     <span>
                       <b>{p.title}</b>
                       <small>
@@ -900,7 +896,18 @@ export default function DemoWorkspace() {
             <button
               className="dw-primary"
               onClick={() => {
-                save(initial());
+                const fresh = initial();
+                try {
+                  localStorage.setItem(KEY, JSON.stringify(fresh));
+                } catch {
+                  setReset(false);
+                  setError("Αποτυχία επαναφοράς. Έλεγξε τον χώρο του browser.");
+                  return;
+                }
+                setState(fresh);
+                void removePhotos(state.properties.flatMap(p => [p.image,...p.gallery])).catch(() => {
+                  setError("Δεν διαγράφηκαν όλες οι τοπικές φωτογραφίες.");
+                });
                 setReset(false);
                 setLeadId(null);
                 setProperty(null);
@@ -914,7 +921,7 @@ export default function DemoWorkspace() {
       )}
       {property && (
         <Popup title={property.title} close={() => setProperty(null)}>
-          <img
+          <DemoImage
             className="dw-hero-image"
             src={[property.image, ...property.gallery][photo]}
             alt={`${property.title} — φωτογραφία ${photo + 1}`}
@@ -927,7 +934,7 @@ export default function DemoWorkspace() {
                 aria-pressed={photo === i}
                 onClick={() => setPhoto(i)}
               >
-                <img className="dw-thumb" src={src} alt="" />
+                <DemoImage className="dw-thumb" src={src} alt="" />
               </button>
             ))}
           </div>
@@ -996,7 +1003,7 @@ export default function DemoWorkspace() {
           title={editing.title ? "Επεξεργασία ακινήτου" : "Νέο ακίνητο"}
           close={() => setEditing(null)}
         >
-          <form className="dw-form" onSubmit={submitListing}>
+          <ListingForm listing={editing} save={submitListing}>
             <Field label="Τίτλος">
               <input
                 name="title"
@@ -1072,33 +1079,7 @@ export default function DemoWorkspace() {
                 defaultValue={editing.description}
               />
             </Field>
-            <Field label="Κεντρική φωτογραφία (HTTPS URL)">
-              <input
-                name="image"
-                type="url"
-                pattern="https://.*"
-                required
-                defaultValue={editing.image}
-              />
-            </Field>
-            <Field label="Επιπλέον φωτογραφίες (έως 8 HTTPS URLs, ένα ανά γραμμή)">
-              <textarea
-                name="gallery"
-                defaultValue={editing.gallery.join("\n")}
-              />
-            </Field>
-            <label className="dw-check">
-              <input
-                name="published"
-                type="checkbox"
-                defaultChecked={editing.published}
-              />
-              Δημοσίευση στον demo κατάλογο
-            </label>
-            <button className="dw-primary" type="submit">
-              Αποθήκευση ακινήτου
-            </button>
-          </form>
+          </ListingForm>
         </Popup>
       )}
       {lead && staff && (

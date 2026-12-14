@@ -111,3 +111,16 @@ test("new listing, validation, favorites and reset isolation", () => {
   assert.equal(seed().properties.length, listings.length);
   assert.equal(stateSchema.safeParse({ version: 0 }).success, false);
 });
+
+test("uploaded cover survives reload, HTTPS gallery stays valid, transient URLs are rejected", () => {
+  const s = seed();
+  const id = "photo:" + crypto.randomUUID();
+  const p = s.properties[0];
+  const value = { ...p, image: id, gallery: [p.image] };
+  const saved = reduceDemo(s, { type: "listing", value });
+  const hydrated = stateSchema.parse(JSON.parse(JSON.stringify(saved)));
+  assert.deepEqual(hydrated.properties.find(x => x.id === p.id), value);
+  for (const gallery of [["blob:https://example.com/tmp"], ["photo:bad"], Array(9).fill(id)]) {
+    assert.throws(() => reduceDemo(s, { type: "listing", value: { ...value, gallery } }));
+  }
+});
