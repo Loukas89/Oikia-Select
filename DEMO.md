@@ -1,4 +1,4 @@
-# Oikia Select — interactive demo
+# Nikia Select — interactive demo
 
 Open `/demo` from the navigation. This is a self-contained browser-local simulation, separate from the authenticated Supabase CRM at `/admin`.
 

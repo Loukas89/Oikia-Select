@@ -346,9 +346,9 @@ export default function DemoWorkspace() {
       <div className="dw-shell">
         <aside className="dw-sidebar">
           <div className="dw-brand">
-            <span>O</span>
+            <span>N</span>
             <div>
-              Oikia Select<small>PROPERTY WORKSPACE</small>
+              Nikia Select<small>PROPERTY WORKSPACE</small>
             </div>
           </div>
           <p className="dw-nav-label">ΕΜΠΕΙΡΙΑ ΕΠΙΣΚΕΠΤΗ</p>

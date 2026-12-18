@@ -1,5 +1,6 @@
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-export const isPublicSite = process.env.OIKIA_PUBLIC_SITE === "true" && Boolean(siteUrl);
+export const isPublicSite = process.env.VERCEL_ENV !== "preview" &&
+  process.env.OIKIA_PUBLIC_SITE === "true" && Boolean(siteUrl);
 export const contact = {
   name: process.env.OIKIA_BUSINESS_NAME,
   phone: process.env.OIKIA_BUSINESS_PHONE,

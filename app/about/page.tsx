@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: "Σχετικά",
   description:
-    "Γνώρισε τη φιλοσοφία της Oikia Select και τον τρόπο με τον οποίο επιλέγουμε και παρουσιάζουμε κάθε ακίνητο.",
+    "Γνώρισε τη φιλοσοφία της Nikia Select και τον τρόπο με τον οποίο επιλέγουμε και παρουσιάζουμε κάθε ακίνητο.",
 };
 
 const values = [
@@ -70,14 +70,14 @@ export default function AboutPage() {
       <section className="bg-[#102f35] px-5 py-20 text-white lg:px-8 lg:py-28">
         <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div>
-            <p className="section-kicker text-[#e3c298]">About Oikia Select</p>
+            <p className="section-kicker text-[#e3c298]">About Nikia Select</p>
 
             <h1 className="mt-5 max-w-3xl font-serif text-5xl leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
               Κάθε σωστή επιλογή ξεκινά από το τι έχει πραγματικά σημασία.
             </h1>
 
             <p className="mt-7 max-w-2xl text-lg leading-8 text-[#dce5e3]">
-              Η Oikia Select δημιουργήθηκε με μια απλή φιλοσοφία: λιγότερες,
+              Η Nikia Select δημιουργήθηκε με μια απλή φιλοσοφία: λιγότερες,
               καλύτερα επιλεγμένες κατοικίες και περισσότερη ουσιαστική
               πληροφόρηση για κάθε ενδιαφερόμενο.
             </p>
@@ -134,7 +134,7 @@ export default function AboutPage() {
               </p>
 
               <p>
-                Στην Oikia Select οργανώνουμε την εμπειρία διαφορετικά. Δίνουμε
+                Στη Nikia Select οργανώνουμε την εμπειρία διαφορετικά. Δίνουμε
                 προτεραιότητα στην ποιότητα της παρουσίασης, στη σαφήνεια των
                 χαρακτηριστικών και στη σχέση του ακινήτου με την καθημερινή ζωή
                 που μπορεί να προσφέρει.
