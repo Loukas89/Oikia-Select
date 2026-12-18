@@ -1,25 +1,29 @@
 import type { Metadata } from "next";
 import { SiteChrome } from "@/components/site-chrome";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { isPublicSite, siteUrl } from "@/lib/site-settings";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
+  metadataBase: new URL(siteUrl || (process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "http://localhost:3000")),
   robots: { index: isPublicSite, follow: isPublicSite },
   title: {
-    default: "Oikia Select | Curated Real Estate",
-    template: "%s | Oikia Select",
+    default: "Nikia Select | Curated Real Estate",
+    template: "%s | Nikia Select",
   },
   description:
     "Επιλεγμένα ακίνητα που ταιριάζουν στις ανάγκες και στον τρόπο ζωής σου.",
   openGraph: {
-    title: "Oikia Select",
+    title: "Nikia Select",
     description: "Find the place that fits your life.",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Oikia Select" }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Nikia Select" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Oikia Select",
+    title: "Nikia Select",
     description: "Find the place that fits your life.",
     images: ["/og.png"],
   },
@@ -32,9 +36,9 @@ export default function RootLayout({
   return (
     <html lang="el" data-scroll-behavior="smooth">
       <body className="antialiased">
-        <SiteChrome position="header" />
+        <SiteChrome><SiteHeader showDemo={!isPublicSite} /></SiteChrome>
         {children}
-        <SiteChrome position="footer" />
+        <SiteChrome><SiteFooter /></SiteChrome>
       </body>
     </html>
   );

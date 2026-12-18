@@ -11,9 +11,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { PropertyCard } from "@/components/property-card";
 import { getProperties } from "@/lib/property-catalog";
+import { catalogSummary } from "@/lib/catalog-summary";
 
 export default async function Home() {
   const properties = await getProperties();
+  const { listings, areas, types } = catalogSummary(properties);
   const featured = properties.filter((property) => property.featured);
   return (
     <main>
@@ -65,26 +67,26 @@ export default async function Home() {
           <div className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-white/15 px-5 py-5 text-center lg:px-8">
             <div>
               <strong className="block font-serif text-2xl sm:text-3xl">
-                8
+                {listings}
               </strong>
               <span className="text-[10px] uppercase tracking-[0.14em] text-[#b8c8c5] sm:text-xs">
-                Selected homes
+                {listings === 1 ? "Ακίνητο" : "Ακίνητα"}
               </span>
             </div>
             <div>
               <strong className="block font-serif text-2xl sm:text-3xl">
-                6
+                {areas.length}
               </strong>
               <span className="text-[10px] uppercase tracking-[0.14em] text-[#b8c8c5] sm:text-xs">
-                Prime areas
+                {areas.length === 1 ? "Περιοχή" : "Περιοχές"}
               </span>
             </div>
             <div>
               <strong className="block font-serif text-2xl sm:text-3xl">
-                100%
+                {types}
               </strong>
               <span className="text-[10px] uppercase tracking-[0.14em] text-[#b8c8c5] sm:text-xs">
-                Clear details
+                {types === 1 ? "Τύπος ακινήτου" : "Τύποι ακινήτων"}
               </span>
             </div>
           </div>
@@ -132,24 +134,16 @@ export default async function Home() {
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              {[
-                ["Νότια Προάστια", "Θάλασσα, σύγχρονη ζωή, άμεση πρόσβαση"],
-                [
-                  "Βόρεια Προάστια",
-                  "Πράσινο, ιδιωτικότητα, οικογενειακή άνεση",
-                ],
-                ["Κέντρο Αθήνας", "Πολιτισμός, γαστρονομία, αστική ενέργεια"],
-                ["Κυκλάδες", "Φως, αρχιτεκτονική, αυθεντική απόδραση"],
-              ].map(([name, copy], index) => (
+              {areas.map(({ name, count, href }, index) => (
                 <Link
                   key={name}
-                  href="/properties"
+                  href={href}
                   className="group rounded-3xl border border-[#173b3f]/10 bg-[#f8f5ef] p-6 transition-colors hover:bg-[#173b3f] hover:text-white"
                 >
-                  <span className="text-xs text-[#9a7247]">0{index + 1}</span>
+                  <span className="text-xs text-[#9a7247]">{String(index + 1).padStart(2, "0")}</span>
                   <h3 className="mt-8 font-serif text-2xl">{name}</h3>
                   <p className="mt-2 text-sm leading-6 text-[#607277] transition-colors group-hover:text-[#dce5e3]">
-                    {copy}
+                    {count === 1 ? "1 διαθέσιμο ακίνητο" : `${count} διαθέσιμα ακίνητα`}
                   </p>
                 </Link>
               ))}
@@ -170,7 +164,7 @@ export default async function Home() {
             />
             <div className="absolute bottom-5 left-5 right-5 rounded-2xl bg-[#f8f5ef]/94 p-5 backdrop-blur">
               <p className="text-xs uppercase tracking-[0.16em] text-[#9a7247]">
-                The Oikia standard
+                The Nikia standard
               </p>
               <p className="mt-1 font-serif text-xl text-[#173b3f]">
                 Λιγότερος θόρυβος. Καλύτερες επιλογές.
@@ -178,7 +172,7 @@ export default async function Home() {
             </div>
           </div>
           <div>
-            <p className="section-kicker">Why Oikia Select</p>
+            <p className="section-kicker">Why Nikia Select</p>
             <h2 className="mt-3 font-serif text-4xl text-[#102f35] sm:text-5xl">
               Αναζήτηση με ποιότητα και καθαρή πληροφόρηση.
             </h2>

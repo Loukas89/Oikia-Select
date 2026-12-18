@@ -7,7 +7,7 @@ import { contact, enquiriesEnabled } from "@/lib/site-settings";
 export const metadata: Metadata = {
   title: "Επικοινωνία",
   description:
-    "Επικοινώνησε με την Oikia Select για αναζήτηση ή ανάθεση ακινήτου.",
+    "Επικοινώνησε με τη Nikia Select για αναζήτηση ή ανάθεση ακινήτου.",
 };
 
 const contactDetails = [

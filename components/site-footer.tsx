@@ -6,7 +6,7 @@ export function SiteFooter() {
     <footer className="bg-[#102f35] text-[#f8f5ef]">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 md:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
         <div>
-          <p className="font-serif text-3xl">Oikia Select</p>
+          <p className="font-serif text-3xl">Nikia Select</p>
           <p className="mt-4 max-w-md text-sm leading-7 text-[#d7d7cf]">Επιλεγμένα ακίνητα, ξεκάθαρη πληροφόρηση και μια πιο ανθρώπινη εμπειρία αναζήτησης.</p>
         </div>
         <div>
@@ -24,7 +24,7 @@ export function SiteFooter() {
             {contact.privacyUrl && <a href={contact.privacyUrl}>Πολιτική απορρήτου</a>}</div>
         </div>
       </div>
-      <div className="border-t border-white/10 px-5 py-6 text-center text-xs text-[#aab7b6]">© {new Date().getFullYear()} {contact.name ?? "Oikia Select"}{!isPublicSite && " · Προεπισκόπηση"}</div>
+      <div className="border-t border-white/10 px-5 py-6 text-center text-xs text-[#aab7b6]">© {new Date().getFullYear()} {contact.name ?? "Nikia Select"}{!isPublicSite && " · Προεπισκόπηση"}</div>
     </footer>
   );
 }

@@ -1,4 +1,4 @@
-# Oikia Select
+# Nikia Select
 
 Requires Node.js 22.13 or newer. Run `npm ci` and `npm run dev`, then open http://localhost:3000. The app uses the bundled demo listings when both Supabase variables are unset.
 
@@ -15,7 +15,15 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your_key
 
 The catalog reads published listings through the Supabase Data API with a publishable key. The home page, filters, property details, and browser favorites use the same catalog. Keep listing IDs stable so saved favorites continue to resolve. The `details` JSON follows the listing fields in `lib/demo-properties.ts`, excluding `id` and `slug`. Listing images use the remote host permitted in `next.config.ts`.
 
-Run `npm run lint`, `npm run typecheck`, and `npm run build` to check the application.
+Use Node 22.18+ or 24 to run `node --test tests/*.test.mjs`, `npm run lint`, `npm run build` and `npm run typecheck`.
+
+## Private preview and release
+
+Keep the existing `OIKIA_*` environment names and database, cookie and browser storage keys when deploying the Nikia Select branding. This preserves current configuration, favorites and demo photos.
+
+Enable Vercel Deployment Protection before sharing a preview. Use the development Supabase project and synthetic enquiries only. Leave `NEXT_PUBLIC_SITE_URL` unset for variable preview origins or set it to the exact preview origin. Vercel preview builds disable indexing. This setting does not restrict access.
+
+For launch, set the canonical URL and explicitly enable `OIKIA_PUBLIC_SITE` only after verifying the real listings, business contact details, privacy notice and CRM. Public mode disables `/demo` and filters out the bundled sample slugs. Keep those slugs reserved for test listings.
 
 ## Launch configuration
 
@@ -30,7 +38,7 @@ Set the following environment variables in the deployment. Supply the actual bus
 
 The HTTPS webhook must persist or queue the enquiry before returning 2xx, honor the `Idempotency-Key` header, and route it to the designated mailbox or CRM. Configure rate limiting on POST /api/enquiries at the hosting edge. Test accepted and failed requests in staging using synthetic contact details. Test an unknown listing, withdrawal, mobile navigation, sitemap, error monitoring and rollback before switching the domain. The published preview export disables forms and uses bundled demo listings.
 
-## Oikia Select CRM
+## Nikia Select CRM
 
 The staff workspace is at `/admin`. It includes an enquiry inbox, stage totals, staff assignment, contact cards, follow-up and viewing dates, offers, and the stage-change history. Property suggestions use the published catalog and the saved area and budget on the contact card.
 

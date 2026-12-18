@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { cache } from "react";
 import { demoProperties } from "./demo-properties";
+import { isPublicSite } from "./site-settings";
 import type { Property } from "./properties";
 
 type PropertyRow = Pick<Property, "id" | "slug"> & {
@@ -19,6 +20,7 @@ async function fetchProperties(slug?: string): Promise<Property[]> {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url && !key) {
+    if (isPublicSite) throw new Error("Public listings require Supabase.");
     return slug ? demoProperties.filter((property) => property.slug === slug) : demoProperties;
   }
 
@@ -55,10 +57,12 @@ async function fetchProperties(slug?: string): Promise<Property[]> {
 
     const rows: PropertyRow[] = await response.json();
     properties.push(...rows.map(({ id, slug, details }) => ({ ...details, id, slug })));
-    if (slug || rows.length < pageSize) {
-      return properties;
-    }
+    if (slug || rows.length < pageSize) break;
   }
+
+  if (!isPublicSite) return properties;
+  const samples = new Set(demoProperties.map((property) => property.slug));
+  return properties.filter((property) => !samples.has(property.slug));
 }
 
 export const getProperties = cache(() => fetchProperties());
